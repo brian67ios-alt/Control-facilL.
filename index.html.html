@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#142b45">
+<title>Controle Fácil — Sistema de Cobros</title>
+<style>
+:root{--navy:#142b45;--navy2:#203e5d;--teal:#15977d;--bg:#f3f6fa;--card:#fff;--text:#172536;--muted:#718096;--line:#e5ebf1;--red:#c94b4b;--green:#16845f;--gold:#bd8424}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text)}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:20px max(18px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:800;letter-spacing:.2px}.brand small{display:block;font-size:11px;color:#b8c9d9;font-weight:500;letter-spacing:1.4px;margin-top:3px}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}.wrap{max-width:1180px;margin:22px auto;padding:0 16px}
+nav{display:flex;gap:7px;overflow:auto;padding:4px 0 14px;scrollbar-width:thin}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:#526174;padding:10px 14px;border-radius:10px;font-weight:650;cursor:pointer}
+nav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:10px 0 20px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 3px 12px #17253608}
+.metric-label{font-size:12px;color:var(--muted);font-weight:650}.metric{font-size:25px;font-weight:800;margin-top:7px;letter-spacing:-.6px}.metric-note{font-size:11px;color:var(--muted);margin-top:4px}
+.panel{margin-bottom:15px}.panel h2{font-size:17px;margin:0 0 14px}.panel h3{font-size:14px;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+label{display:block;font-size:12px;font-weight:700;color:#526174;margin:0 0 6px}
+input,select,textarea{width:100%;border:1px solid #d9e1e9;border-radius:9px;padding:11px 12px;font:inherit;font-size:14px;background:#fff;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px #15977d18}
+.field{margin-bottom:12px}.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--teal);color:#fff;font-weight:750;cursor:pointer;font-size:13px}.btn.secondary{background:#eaf0f5;color:#31445a}.btn.dark{background:var(--navy)}.btn.danger{background:#fff0f0;color:var(--red);border:1px solid #f5dada}.btn.small{padding:7px 9px;font-size:11px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.muted{color:var(--muted);font-size:12px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:middle}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}td strong{font-size:13px}.pill{display:inline-block;padding:4px 8px;border-radius:30px;background:#e9f6f1;color:var(--green);font-size:10px;font-weight:800}.pill.pending{background:#fff4df;color:#94620c}.pill.bad{background:#fff0f0;color:var(--red)}
+.hidden{display:none!important}.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 12px}.section-title h2{font-size:20px;margin:0}.empty{text-align:center;padding:28px;color:var(--muted);font-size:13px}.notice{background:#edf6ff;border:1px solid #d6e8f8;color:#355b7c;border-radius:10px;padding:11px 13px;font-size:12px;line-height:1.5;margin-bottom:14px}
+.summary-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.summary-line:last-child{border:0}.positive{color:var(--green)}.negative{color:var(--red)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){header{padding:16px}.wrap{margin:14px auto;padding:0 11px}.grid2,.grid3{grid-template-columns:1fr}.metric{font-size:22px}.card{padding:14px}.panel{padding:14px}.header-actions .btn{padding:8px 10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Controle Fácil <small>SISTEMA DE COBROS Y CAJA</small></div>
+  <div class="header-actions">
+    <button class="btn secondary" onclick="exportData()">Exportar copia</button>
+    <button class="btn secondary" onclick="document.getElementById('importFile').click()">Importar copia</button>
+    <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)">
+  </div>
+</header>
+<div class="wrap">
+<nav id="nav">
+<button class="active" data-tab="inicio">Resumen</button><button data-tab="capital">Capital</button><button data-tab="clientes">Clientes</button><button data-tab="ventas">Ventas</button><button data-tab="cobros">Cobros diarios</button><button data-tab="despensas">Despensas</button><button data-tab="gastos">Gastos</button><button data-tab="caja">Caja y reportes</button><button data-tab="ajustes">Ajustes</button>
+</nav>
+<main>
+<section id="inicio" class="tab">
+<div class="section-title"><h2>Resumen general</h2><span class="muted" id="today"></span></div>
+<div class="cards">
+<div class="card"><div class="metric-label">Capital disponible</div><div class="metric" id="mCapital">R$ 0,00</div><div class="metric-note">Capital inicial + movimientos</div></div>
+<div class="card"><div class="metric-label">Saldo en caja</div><div class="metric" id="mCaja">R$ 0,00</div><div class="metric-note">Entradas menos salidas</div></div>
+<div class="card"><div class="metric-label">Por cobrar</div><div class="metric" id="mPendiente">R$ 0,00</div><div class="metric-note">Saldo pendiente de ventas</div></div>
+<div class="card"><div class="metric-label">Gastos registrados</div><div class="metric" id="mGastos">R$ 0,00</div><div class="metric-note">Total histórico de gastos</div></div>
+</div>
+<div class="grid2">
+<div class="panel"><h2>Actividad reciente</h2><div id="recent"></div></div>
+<div class="panel"><h2>Resumen de cartera</h2><div id="portfolio"></div></div>
+</div>
+<div class="notice">Los datos se guardan en este navegador y dispositivo. Para usar el sistema en otro dispositivo, exporta una copia e impórtala allí. No se sincroniza automáticamente.</div>
+</section>
+
+<section id="capital" class="tab hidden">
+<div class="section-title"><h2>Capital</h2></div>
+<div class="grid2">
+<div class="panel"><h2>Registrar movimiento de capital</h2>
+<form id="capitalForm">
+<div class="field"><label>Tipo de movimiento</label><select name="type"><option value="entrada">Agregar capital</option><option value="retiro">Retirar capital</option></select></div>
+<div class="field"><label>Importe (R$)</label><input name="amount" type="number" min=".01" step=".01" required></div>
+<div class="field"><label>Fecha</label><input name="date" type="date" required></div>
+<div class="field"><label>Descripción</label><input name="note" placeholder="Ej. aporte inicial, retiro..."></div><button class="btn">Guardar movimiento</button>
+</form></div>
+<div class="panel"><h2>Saldo de capital</h2><div class="metric" id="capitalBalance">R$ 0,00</div><p class="muted">El capital se calcula a partir de los movimientos registrados y el capital inicial configurado.</p></div>
+</div>
+<div class="panel"><h2>Historial de capital</h2><div id="capitalTable"></div></div>
+</section>
+
+<section id="clientes" class="tab hidden">
+<div class="section-title"><h2>Clientes</h2></div>
+<div class="grid2">
+<div class="panel"><h2>Nuevo cliente</h2><form id="clientForm">
+<div class="field"><label>Nombre completo</label><input name="name" required></div>
+<div class="field"><label>Teléfono (opcional)</label><input name="phone"></div>
+<div class="field"><label>Dirección / referencia (opcional)</label><input name="address"></div><button class="btn">Guardar cliente</button></form></div>
+<div class="panel"><h2>Buscar cliente</h2><div class="field"><label>Nombre o teléfono</label><input id="clientSearch" placeholder="Escribe para filtrar..."></div><p class="muted">Selecciona un cliente al registrar una venta o un cobro.</p></div>
+</div><div class="panel"><h2>Lista de clientes</h2><div id="clientsTable"></div></div>
+</section>
+
+<section id="ventas" class="tab hidden">
+<div class="section-title"><h2>Ventas y parcelas</h2></div>
+<div class="notice">El interés fijo se aplica sobre el importe base de cada venta. El total financiado se divide entre la cantidad de cuotas diarias que indiques.</div>
+<div class="grid2">
+<div class="panel"><h2>Registrar venta</h2><form id="saleForm">
+<div class="field"><label>Cliente</label><select name="clientId" id="saleClient" required></select></div>
+<div class="field"><label>Descripción de la venta</label><input name="description" placeholder="Ej. mercadería, producto..." required></div>
+<div class="grid2"><div class="field"><label>Capital / precio base (R$)</label><input name="principal" type="number" min=".01" step=".01" required></div><div class="field"><label>Cuotas diarias</label><input name="installments" type="number" min="1" step="1" value="30" required></div></div>
+<div class="field"><label>Fecha de venta</label><input name="date" type="date" required></div>
+<div class="field"><label>Primera fecha de cobro</label><input name="firstDue" type="date" required></div>
+<div class="notice" id="salePreview">Configura el interés en Ajustes para calcular el total.</div><button class="btn">Guardar venta</button>
+</form></div>
+<div class="panel"><h2>Ventas registradas</h2><div id="salesSummary"></div></div>
+</div><div class="panel"><h2>Detalle de ventas</h2><div id="salesTable"></div></div>
+</section>
+
+<section id="cobros" class="tab hidden">
+<div class="section-title"><h2>Cobros diarios</h2></div>
+<div class="grid2"><div class="panel"><h2>Registrar pago</h2><form id="paymentForm">
+<div class="field"><label>Venta / cliente</label><select name="saleId" id="paymentSale" required></select></div>
+<div class="field"><label>Importe recibido (R$)</label><input name="amount" type="number" min=".01" step=".01" required></div>
+<div class="field"><label>Fecha de pago</label><input name="date" type="date" required></div>
+<div class="field"><label>Observación (opcional)</label><input name="note"></div><button class="btn">Registrar cobro</button></form></div>
+<div class="panel"><h2>Control de cuotas</h2><div id="dailySummary"></div></div></div>
+<div class="panel"><h2>Historial de cobros</h2><div id="paymentsTable"></div></div>
+</section>
+
+<section id="despensas" class="tab hidden">
+<div class="section-title"><h2>Despensas y descuentos</h2></div>
+<div class="grid2"><div class="panel"><h2>Registrar despensa</h2><form id="expenseItemForm">
+<div class="field"><label>Cliente</label><select name="clientId" id="pantryClient" required></select></div>
+<div class="field"><label>Descripción</label><input name="description" placeholder="Ej. despensa semanal" required></div>
+<div class="field"><label>Valor a descontar (R$)</label><input name="amount" type="number" min=".01" step=".01" required></div>
+<div class="field"><label>Fecha</label><input name="date" type="date" required></div>
+<div class="field"><label>Descontar de</label><select name="saleId" id="pantrySale"><option value="">Saldo general del cliente (sin asociar)</option></select></div>
+<button class="btn">Registrar descuento</button></form></div>
+<div class="panel"><h2>Importante</h2><p class="muted">Una despensa asociada a una venta reduce el saldo pendiente de esa venta. Si no la asocias, queda registrada como saldo/descuento general del cliente y no modifica automáticamente las cuotas.</p></div></div>
+<div class="panel"><h2>Historial de despensas</h2><div id="pantryTable"></div></div>
+</section>
+
+<section id="gastos" class="tab hidden">
+<div class="section-title"><h2>Gastos del negocio</h2></div>
+<div class="grid2"><div class="panel"><h2>Registrar gasto</h2><form id="expenseForm">
+<div class="field"><label>Categoría</label><select name="category"><option>Combustible</option><option>Alquiler</option><option>Alimentación</option><option>Transporte</option><option>Servicios</option><option>Personal</option><option>Otros</option></select></div>
+<div class="field"><label>Descripción</label><input name="description" required></div>
+<div class="field"><label>Importe (R$)</label><input name="amount" type="number" min=".01" step=".01" required></div>
+<div class="field"><label>Fecha</label><input name="date" type="date" required></div><button class="btn">Guardar gasto</button></form></div>
+<div class="panel"><h2>Total de gastos</h2><div class="metric" id="expenseTotal">R$ 0,00</div><p class="muted">Los gastos se descuentan de la caja.</p></div></div>
+<div class="panel"><h2>Historial de gastos</h2><div id="expensesTable"></div></div>
+</section>
+
+<section id="caja" class="tab hidden">
+<div class="section-title"><h2>Caja y reportes</h2></div>
+<div class="grid2"><div class="panel"><h2>Movimiento manual de caja</h2><form id="cashForm">
+<div class="field"><label>Tipo</label><select name="type"><option value="entrada">Entrada de dinero</option><option value="salida">Salida de dinero</option></select></div>
+<div class="field"><label>Concepto</label><input name="note" required></div>
+<div class="field"><label>Importe (R$)</label><input name="amount" type="number" min=".01" step=".01" required></div>
+<div class="field"><label>Fecha</label><input name="date" type="date" required></div><button class="btn">Registrar movimiento</button></form></div>
+<div class="panel"><h2>Balance</h2><div id="cashReport"></div></div></div>
+<div class="panel"><h2>Movimientos de caja</h2><div id="cashTable"></div></div>
+</section>
+
+<section id="ajustes" class="tab hidden">
+<div class="section-title"><h2>Ajustes del sistema</h2></div>
+<div class="grid2"><div class="panel"><h2>Configuración financiera</h2><form id="settingsForm">
+<div class="field"><label>Interés fijo por venta (%)</label><input name="interest" type="number" min="0" max="1000" step=".01" required></div>
+<div class="field"><label>Capital inicial (R$)</label><input name="initialCapital" type="number" min="0" step=".01" required></div>
+<button class="btn">Guardar configuración</button></form></div>
+<div class="panel"><h2>Respaldo y seguridad</h2><p class="muted">Los datos quedan guardados localmente en este navegador. Exporta una copia JSON con frecuencia y guárdala en un lugar seguro. Importar una copia reemplaza los datos actuales.</p><button class="btn secondary" onclick="exportData()">Descargar copia de seguridad</button><p class="muted">No compartas el mismo archivo de copia con personas no autorizadas: contiene datos de clientes y operaciones.</p></div></div>
+</section>
+</main>
+</div>
+<footer>Controle Fácil · Datos locales en este dispositivo · Moneda: Real brasileño (R$)</footer>
+<script>
+const KEY='controle_facil_br_v1';
+const blank=()=>({settings:{interest:20,initialCapital:0},clients:[],sales:[],payments:[],pantries:[],expenses:[],capital:[],cash:[]});
+let db=load();
+function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return blank()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const sum=a=>a.reduce((s,x)=>s+(Number(x.amount)||0),0);
+function clientName(id){return db.clients.find(c=>c.id===id)?.name||'Cliente eliminado'}
+function salePaid(s){return sum(db.payments.filter(p=>p.saleId===s.id))+sum(db.pantries.filter(p=>p.saleId===s.id))}
+function saleBalance(s){return Math.max(0,s.total-salePaid(s))}
+function capitalBalance(){return Number(db.settings.initialCapital||0)+db.capital.reduce((a,x)=>a+(x.type==='entrada'?1:-1)*x.amount,0)}
+function cashBalance(){return db.cash.reduce((a,x)=>a+(x.type==='entrada'?1:-1)*x.amount,0)}
+function addCash(type,amount,note,date,source){db.cash.push({id:uid(),type,amount:Number(amount),note,date,source})}
+function table(headers,rows){if(!rows.length)return '<div class="empty">Todavía no hay registros.</div>';return '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
+function row(cells){return '<tr>'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>'}
+function optsClients(){return db.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+function optsSales(clientId=''){return db.sales.filter(s=>(!clientId||s.clientId===clientId)&&saleBalance(s)>.001).map(s=>`<option value="${s.id}">${esc(clientName(s.clientId))} — ${esc(s.description)} (${money(saleBalance(s))})</option>`).join('')}
+function fillSelect(id,html,placeholder){let el=$(id);if(!el)return;let old=el.value;el.innerHTML=(placeholder||'')+html;if([...el.options].some(o=>o.value===old))el.value=old}
+function setDates(){document.querySelectorAll('input[type=date]').forEach(e=>{if(!e.value)e.value=today()})}
+function render(){
+$('today').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+let pending=db.sales.reduce((a,s)=>a+saleBalance(s),0),expenses=sum(db.expenses);
+$('mCapital').textContent=money(capitalBalance());$('mCaja').textContent=money(cashBalance());$('mPendiente').textContent=money(pending);$('mGastos').textContent=money(expenses);
+$('capitalBalance').textContent=money(capitalBalance());$('expenseTotal').textContent=money(expenses);
+$('portfolio').innerHTML=[['Clientes registrados',db.clients.length],['Ventas realizadas',db.sales.length],['Total vendido',money(sum(db.sales.map(s=>({amount:s.total}))))],['Intereses configurados',db.settings.interest+'%'],['Cobrado',money(sum(db.payments))],['Despensas descontadas',money(sum(db.pantries))]].map(x=>`<div class="summary-line"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+let recent=[...db.payments.map(x=>({...x,label:'Cobro · '+clientName(db.sales.find(s=>s.id===x.saleId)?.clientId),sign:'+'})),...db.expenses.map(x=>({...x,label:'Gasto · '+x.description,sign:'−'})),...db.capital.map(x=>({...x,label:'Capital · '+x.note,sign:x.type==='entrada'?'+':'−'}))].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,6);
+$('recent').innerHTML=recent.length?recent.map(x=>`<div class="summary-line"><span>${esc(x.label)}<br><small class="muted">${esc(x.date)}</small></span><strong>${x.sign}${money(x.amount)}</strong></div>`).join(''):'<div class="empty">Sin movimientos recientes.</div>';
+$('capitalTable').innerHTML=table(['Fecha','Tipo','Descripción','Importe'],db.capital.slice().reverse().map(x=>row([x.date,x.type==='entrada'?'Entrada':'Retiro',esc(x.note),money(x.amount)])));
+$('clientsTable').innerHTML=table(['Cliente','Teléfono','Ventas','Saldo pendiente','Acción'],db.clients.filter(c=>(c.name+' '+c.phone).toLowerCase().includes(($('clientSearch')?.value||'').toLowerCase())).map(c=>row([`<strong>${esc(c.name)}</strong><br><small>${esc(c.address||'')}</small>`,esc(c.phone||'—'),db.sales.filter(s=>s.clientId===c.id).length,money(db.sales.filter(s=>s.clientId===c.id).reduce((a,s)=>a+saleBalance(s),0)),`<button class="btn danger small" onclick="del('clients','${c.id}')">Eliminar</button>`])));
+$('salesSummary').innerHTML=[['Ventas',db.sales.length],['Valor financiado',money(sum(db.sales.map(s=>({amount:s.total}))))],['Cobrado',money(sum(db.payments)+sum(db.pantries.filter(p=>p.saleId)))],['Pendiente',money(pending)]].map(x=>`<div class="summary-line"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+$('salesTable').innerHTML=table(['Fecha','Cliente','Venta','Base','Total con interés','Pagado','Pendiente','Cuota diaria'],db.sales.slice().reverse().map(s=>row([s.date,esc(clientName(s.clientId)),esc(s.description),money(s.principal),money(s.total),money(salePaid(s)),`<strong>${money(saleBalance(s))}</strong>`,money(s.installment)])));
+$('dailySummary').innerHTML=[['Cuotas pendientes (saldo)',money(pending)],['Pagos recibidos',money(sum(db.payments))],['Próximas cuotas',db.sales.filter(s=>saleBalance(s)>.001).length+' ventas abiertas']].map(x=>`<div class="summary-line"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+$('paymentsTable').innerHTML=table(['Fecha','Cliente','Venta','Importe','Observación'],db.payments.slice().reverse().map(p=>{let s=db.sales.find(x=>x.id===p.saleId);return row([p.date,esc(clientName(s?.clientId)),esc(s?.description||''),money(p.amount),esc(p.note||'—')])}));
+$('pantryTable').innerHTML=table(['Fecha','Cliente','Descripción','Venta asociada','Descuento'],db.pantries.slice().reverse().map(p=>row([p.date,esc(clientName(p.clientId)),esc(p.description),esc(db.sales.find(s=>s.id===p.saleId)?.description||'Saldo general'),money(p.amount)])));
+$('expensesTable').innerHTML=table(['Fecha','Categoría','Descripción','Importe'],db.expenses.slice().reverse().map(e=>row([e.date,esc(e.category),esc(e.description),money(e.amount)])));
+$('cashReport').innerHTML=[['Total de entradas',money(sum(db.cash.filter(x=>x.type==='entrada')))],['Total de salidas',money(sum(db.cash.filter(x=>x.type==='salida')))],['Saldo de caja',`<strong>${money(cashBalance())}</strong>`]].map(x=>`<div class="summary-line"><span>${x[0]}</span><span>${x[1]}</span></div>`).join('');
+$('cashTable').innerHTML=table(['Fecha','Tipo','Concepto','Importe'],db.cash.slice().reverse().map(x=>row([x.date,x.type==='entrada'?'Entrada':'Salida',esc(x.note),money(x.amount)])));
+fillSelect('saleClient',optsClients(),'<option value="">Seleccionar cliente</option>');
+fillSelect('paymentSale',optsSales(),'<option value="">Seleccionar venta pendiente</option>');
+fillSelect('pantryClient',optsClients(),'<option value="">Seleccionar cliente</option>');
+fillSelect('pantrySale',db.sales.map(s=>`<option value="${s.id}">${esc(clientName(s.clientId))} — ${esc(s.description)}</option>`).join(),'<option value="">Saldo general del cliente (sin asociar)</option>');
+$('settingsForm').elements.interest.value=db.settings.interest;
+$('settingsForm').elements.initialCapital.value=db.settings.initialCapital;
+updatePreview();
+}
+function del(collection,id){if(!confirm('¿Eliminar este registro? Esta acción no se puede deshacer.'))return;db[collection]=db[collection].filter(x=>x.id!==id);save()}
+function updatePreview(){let f=$('saleForm');if(!f)return;let p=Number(f.elements.principal.value)||0,n=Number(f.elements.installments.value)||1,rate=Number(db.settings.interest)||0,total=p*(1+rate/100);$('salePreview').innerHTML=`Interés (${rate}%): <strong>${money(total-p)}</strong> · Total: <strong>${money(total)}</strong> · Cuota diaria aproximada: <strong>${money(total/n)}</strong>`}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));render()}));
+$('capitalForm').addEventListener('submit',e=>{e.preventDefault();let f=e.target,x=Object.fromEntries(new FormData(f));db.capital.push({id:uid(),...x,amount:Number(x.amount)});addCash(x.type==='entrada'?'entrada':'salida',x.amount,'Movimiento de capital: '+(x.note||''),x.date,'capital');f.reset();setDates();save()});
+$('clientForm').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));db.clients.push({id:uid(),...x});e.target.reset();save()});
+$('clientSearch').addEventListener('input',render);
+$('saleForm').addEventListener('input',updatePreview);
+$('saleForm').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target)),principal=Number(x.principal),total=principal*(1+Number(db.settings.interest)/100),n=Number(x.installments);db.sales.push({id:uid(),...x,principal,total,installments:n,installment:total/n,rate:Number(db.settings.interest)});e.target.reset();setDates();save()});
+$('paymentForm').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target)),s=db.sales.find(s=>s.id===x.saleId),amount=Number(x.amount);if(!s)return;if(amount>saleBalance(s)+.001&&!confirm('El pago supera el saldo pendiente. ¿Registrar de todas formas?'))return;db.payments.push({id:uid(),...x,amount});addCash('entrada',amount,'Cobro de '+clientName(s.clientId)+' · '+s.description,x.date,'payment');e.target.reset();setDates();save()});
+$('expenseItemForm').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target)),s=db.sales.find(s=>s.id===x.saleId);if(s&&Number(x.amount)>saleBalance(s)+.001){alert('El descuento supera el saldo pendiente de esa venta.');return}db.pantries.push({id:uid(),...x,amount:Number(x.amount)});e.target.reset();setDates();save()});
+$('expenseForm').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));x.amount=Number(x.amount);db.expenses.push({id:uid(),...x});addCash('salida',x.amount,'Gasto: '+x.description,x.date,'expense');e.target.reset();setDates();save()});
+$('cashForm').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));addCash(x.type,Number(x.amount),x.note,x.date,'manual');e.target.reset();setDates();save()});
+$('settingsForm').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));db.settings={interest:Number(x.interest),initialCapital:Number(x.initialCapital)};save();alert('Configuración guardada.')});
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='controle-facil-respaldo-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.clients||!x.sales||!x.settings)throw Error();if(confirm('Importar reemplazará todos los datos actuales. ¿Continuar?')){db={...blank(),...x};save();alert('Copia importada correctamente.')}}catch(err){alert('El archivo no es una copia válida de Controle Fácil.')}};r.readAsText(file);e.target.value=''}
+setDates();render();
+</script>
+</body></html>
